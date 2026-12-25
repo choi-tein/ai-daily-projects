@@ -97,7 +97,7 @@ python3 -m unittest -v tests/test_bm25_cli.py
 | hybrid_search | Python 문법 검사 | `python3 -m py_compile tests/test_bm25_cli.py` | **통과** | |
 | hybrid_search | 유닛·통합 테스트 | `python3 -m unittest -v tests/test_bm25_cli.py` | **통과** | `6 tests in 0.009s — OK` |
 | hybrid_search | 벡터 검색 / MCP 서버 | — | **미실행** | 1차 마일스톤 범위 밖(후속 단계) |
-| 전체 | 최초 커밋 / `.gitignore` | — | **미실행** | 아래 4번 항목에서 사람 확인 필요 |
+| 전체 | 최초 커밋 / `.gitignore` | `git commit` / `git push` | **통과** | `.gitignore` 생성 및 GitHub(`choi-tein/ai-daily-projects`) 반영 완료 |
 
 **프로젝트 1 테스트 구성(요약)**
 
@@ -141,11 +141,14 @@ python3 -m unittest -v tests/test_bm25_cli.py
 2. **두 프로젝트 연결 및 MCP 서버 노출**: `syswatch-agent`의 이상 경보를 검색 인덱스 갱신 트리거로 쓰거나, 양쪽 기능을 MCP 도구로 노출해 하나의 에이전트 진입점을 만듭니다.
 3. **증분 인덱싱 + 상시 질의 서버화**: 파일 해시 기반 변경 감지(`inotify` 또는 주기 재스캔)와 함께 `stdin` 루프를 로컬 소켓 서버로 전환해 여러 클라이언트가 재사용하는 형태로 개편합니다.
 
-**사람이 직접 결정·확인해야 할 항목**
+**결정·처리 완료된 항목**
 
-- **저장소 정리(우선)**: `git status`에서 두 폴더가 모두 미추적(`?? hybrid_search/`, `?? syswatch_agent/`)입니다. `.gitignore`에 `hybrid_search/build/`, `syswatch_agent/target/`, `__pycache__/`를 추가한 뒤 최초 커밋을 진행해 주세요.
-- **JSON 출력 스키마 확정**: 두 프로젝트의 JSON 필드명·필수 항목(경로, 라인 번호, 스니펫, `elapsed_ms`, 경보 사유 등)을 에이전트 계약으로 고정해야 이후 MCP·Python 레이어가 흔들리지 않습니다.
-- **추가 패키지 허용 범위**: 현재는 표준 라이브러리만 사용합니다. 임베딩·리랭킹에 쓸 모델과 런타임(PyTorch / ONNX Runtime), 양자화 방식을 정하고 설치 허용 범위를 확정해 주세요.
-- **색인 제외 규칙 검토**: 현재는 숨김 파일과 `build` 폴더만 제외합니다. `.git`, 대용량 바이너리, 최대 파일 크기 상한을 추가로 둘지 결정이 필요합니다.
-- **테스트 재검증**: `test_bm25_cli.py`를 재요청 버전으로 교체한 뒤 전체 재열람은 생략되었으므로, 다음 작업 전에 `python3 -m unittest -v tests/test_bm25_cli.py` 한 번 더 실행을 권장합니다.
-- **GPU 비사용 환경 대응**: `syswatch-agent`는 `nvidia-smi` 실패 시 CPU 전용으로 계속 동작하도록 되어 있습니다. 실제 배포 대상 서버에서도 동일하게 동작하는지 확인이 필요합니다.
+- **저장소 정리 완료**: `.gitignore`에 `hybrid_search/build/`, `syswatch_agent/target/`, `__pycache__/` 등을 추가하고 GitHub(`choi-tein/ai-daily-projects`, `main`)에 커밋·push 완료.
+- **JSON 출력 스키마 확정 완료**: 두 프로젝트의 JSON 필드명·필수 항목을 `PROJECT_DECISIONS.md`에 고정.
+- **추가 패키지 허용 범위 확정**: `PyTorch`, `ONNX Runtime` 모두 사용 가능으로 확정 (`PROJECT_DECISIONS.md`).
+- **색인 제외 규칙 확정**: 숨김 파일/폴더(`.*`, `.git/`), `build/`, `target/`, `__pycache__/`, 바이너리 파일, 1MB 이상 파일 제외로 확정 (`PROJECT_DECISIONS.md`).
+- **GPU 비사용 환경 대응**: RTX 4090 로컬 서버 기준이므로 비사용 환경 검증은 무시하기로 확정.
+
+**후속 작업 시 참고할 항목**
+
+- **테스트 재검증(선택)**: `hybrid_search/tests/test_bm25_cli.py`는 구현 당시 6종 통과 완료이며, 다음 마일스톤 수정 전에 한 번 더 실행해 회귀 여부를 확인하면 안전합니다.

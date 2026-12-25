@@ -1,0 +1,95 @@
+# 2026-12-25 프로젝트 초심자 가이드
+
+오늘 생성된 폴더(`2026-12-25_project-idea/`)에는 두 가지 독립 프로젝트의 **첫 번째 마일스톤**이 들어 있습니다.  
+Rust나 C++ 배경지식이 많지 않아도 **어디부터 보고 어떻게 실행하는지** 바로 알 수 있도록 정리했습니다.
+
+---
+
+## 1. 한눈에 보는 두 프로젝트
+
+| 프로젝트 | 언어 / 빌드 | 쉬운 비유 | 현재 완성된 범위 |
+| --- | --- | --- | --- |
+| **`syswatch_agent/`** | Rust (`cargo`, 외부 의존성 0개) | **서버 체온계** | 1초마다 CPU·RAM·GPU(VRAM) 상태를 메모리 링 버퍼(최근 300개)에 저장하고, 기준치를 일정 시간 넘기면 경보와 JSON 덤프를 저장 |
+| **`hybrid_search/`** | C++17 (`cmake`) + Python 테스트 | **빠른 사서 도감** | 폴더의 텍스트 파일을 읽어 BM25 역색인을 만들고, 표준 입력(`stdin`)으로 질의를 받아 상위 결과를 JSON 한 줄로 출력 |
+
+> **먼저 보기 좋은 순서**: `hybrid_search/tests/test_bm25_cli.py` (Python 테스트라 C++를 몰라도 동작 규칙이 바로 보임) → `PROJECT_DECISIONS.md` (확정된 JSON 스키마와 규칙) → `REPORT.md` (빌드·테스트 결과 요약)
+
+---
+
+## 2. 주요 파일의 역할
+
+```text
+2026-12-25_project-idea/
+├── PROJECT_IDEA.md          # Google Drive에서 받아온 원본 아이디어
+├── PROJECT_DECISIONS.md     # 확정된 JSON 스키마, 패키지/색인 규칙
+├── REPORT.md                # 자동 생성된 작업 요약 리포트
+├── GUIDE.md                 # 지금 보고 계신 초심자용 한국어 가이드
+├── hybrid_search/           # C++17 BM25 검색 CLI
+│   ├── CMakeLists.txt       # 빌드 설정
+│   ├── src/bm25_index.hpp   # 구조체·클래스 선언
+│   ├── src/bm25_index.cpp   # 파일 스캔, 토크나이징, BM25 점수 계산
+│   ├── src/main.cpp         # 실행 진입점 (색인 → 질의 루프)
+│   └── tests/test_bm25_cli.py  # 동작 검증용 Python 테스트 6종
+└── syswatch_agent/          # Rust 시스템 감시 에이전트
+    ├── Cargo.toml           # Rust 프로젝트 설정 (외부 크레이트 없음)
+    ├── src/config.rs        # CLI 옵션 파싱 및 기본값
+    ├── src/collector.rs     # /proc/stat, /proc/meminfo, nvidia-smi 수집
+    ├── src/monitor.rs       # 링 버퍼, 이상 감지, JSON 덤프 저장
+    ├── src/main.rs          # 실행 진입점 (주기적 수집 루프)
+    └── tests/syswatch_tests.rs # 통합 테스트 27종
+```
+
+---
+
+## 3. 직접 실행 및 테스트 해보기
+
+### A. `hybrid_search` (C++17 BM25 검색)
+```bash
+cd ~/ai-sandbox/2026-12-25_project-idea/hybrid_search
+
+# 빌드
+cmake -S . -B build && cmake --build build -j$(nproc)
+
+# 검색 실행 (종료는 :quit 또는 :exit)
+printf "BM25 역색인\n:quit\n" | ./build/bm25_cli .. --top-k 3
+
+# 테스트 실행 (6개 통과 확인)
+python3 -m unittest -v tests/test_bm25_cli.py
+```
+- **포인트**: 색인 요약 로그는 `stderr`로, 검색 결과 JSON은 `stdout`으로 분리되어 있어 다른 도구와 파이프(`| jq`)로 연결하기 쉽습니다.
+
+### B. `syswatch_agent` (Rust 시스템 감시)
+```bash
+# rustup 버전 cargo가 잡히는지 확인 (1.101.0)
+source ~/.cargo/env
+cd ~/ai-sandbox/2026-12-25_project-idea/syswatch_agent
+
+# 도움말 보기
+cargo run -- --help
+
+# 빠른 테스트 실행 (1초 간격, 3회만 수집 후 종료)
+cargo run -- --interval-secs 1 --sustained-secs 1 --cpu-threshold 0 --max-iterations 3 --output-dir /tmp/syswatch_smoke
+
+# 전체 테스트 실행 (총 35개 통과 확인)
+cargo test
+```
+- **포인트**: 테스트 명령어의 `--cpu-threshold 0`은 일부러 경고를 띄워보기 위한 옵션입니다. 평소 감시할 때는 옵션 없이 `cargo run`으로 실행하면 CPU 85% 또는 VRAM 90%를 10초 이상 넘길 때만 JSON 덤프가 생깁니다.
+
+---
+
+## 4. 확인 완료된 상태 (최종 검토 기준)
+
+- `.gitignore` 및 GitHub(`choi-tein/ai-daily-projects`, `main`) 반영 완료
+- JSON 출력 스키마 계약 고정 완료 (`PROJECT_DECISIONS.md`)
+- `PyTorch`, `ONNX Runtime` 모두 사용 허용 확정
+- 색인 제외 규칙 확정: 숨김 파일/폴더(`.*`, `.git/`), `build/`, `target/`, `__pycache__/`, 바이너리 파일, 1MB 이상 파일 제외
+- 배포 환경 기준: NVIDIA GPU(RTX 4090) 로컬 Ubuntu 서버 (GPU 비사용 환경 검증은 생략)
+- `hybrid_search` 빌드·스모크·Python 테스트 6종 통과 / `syswatch_agent` 빌드·테스트 35종·실환경 스모크 통과
+
+---
+
+## 5. 다음 단계 추천
+
+1. **`hybrid_search` 확장**: Python 임베딩(`PyTorch` 또는 `ONNX Runtime`)을 붙여 BM25 결과와 벡터 검색 결과를 합치는 하이브리드 검색 추가
+2. **두 프로젝트 연결**: `syswatch_agent`와 `hybrid_search`를 하나의 MCP 도구 서버로 묶어 로컬 에이전트에서 바로 조회
+3. **자동 정리 습관**: 테스트 때 만든 `/tmp/syswatch_smoke` 폴더는 필요 없으면 `rm -rf /tmp/syswatch_smoke`로 지우셔도 됩니다.

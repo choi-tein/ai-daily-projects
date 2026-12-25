@@ -1,0 +1,13 @@
+[package]
+name = "syswatch_agent"
+version = "0.1.0"
+edition = "2021"
+description = "Lightweight Linux server anomaly detection daemon (Milestone 1: pure std)"
+
+[lib]
+name = "syswatch_agent"
+path = "src/lib.rs"
+
+[[bin]]
+name = "syswatch-agent"
+path = "src/main.rs"

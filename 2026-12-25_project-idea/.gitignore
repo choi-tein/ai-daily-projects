@@ -1,0 +1,14 @@
+# C++ / CMake 빌드 산출물
+hybrid_search/build/
+
+# Rust / Cargo 빌드 산출물
+syswatch_agent/target/
+
+# Python 캐시 및 임시 파일
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# 임시 덤프 및 OS 메타 파일
+*.tmp
+.DS_Store

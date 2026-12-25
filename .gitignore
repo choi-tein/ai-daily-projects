@@ -1,0 +1,14 @@
+# C++ / CMake 빌드 산출물
+**/build/
+
+# Rust / Cargo 빌드 산출물
+**/target/
+
+# Python 캐시 및 테스트 산출물
+**/__pycache__/
+*.py[cod]
+**/.pytest_cache/
+
+# 임시 덤프 및 OS 메타 파일
+*.tmp
+.DS_Store

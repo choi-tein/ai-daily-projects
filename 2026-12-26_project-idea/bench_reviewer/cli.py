@@ -15,7 +15,7 @@
     5단계: 최종 마크다운 리포트를 만들어 파일로 저장합니다.
 
 초보자를 위해 의도적으로 "한 함수가 한 가지 일"만 하도록
-단순한 절차형 코드一步一步로 작성했습니다.
+단순한 절차형 코드 단계별로 작성했습니다.
 """
 
 from __future__ import annotations
@@ -323,7 +323,7 @@ def main(argv: list[str] | None = None) -> int:
               (테스트할 때 목록을 직접 넣어줄 수 있습니다.)
 
     반환값:
-        int: 성공이면 ``0``, 입력错误或 실행 실패면 ``1`` 입니다.
+        int: 성공이면 ``0``, 입력 오류나 실행 실패면 ``1`` 입니다.
     """
     parser = build_argument_parser()
     args = parser.parse_args(argv)

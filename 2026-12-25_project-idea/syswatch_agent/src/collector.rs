@@ -7,7 +7,7 @@
 //! `std::time` 같은 표준 라이브러리만 사용합니다.
 //!
 //! CPU 사용률은 "순간값"이 아니라 "어제 측정한 값과 지금 측정된 값의 차이"로 계산합니다.
-//! 그래서 [`collect_snapshot`] 에上一次(이전) 결과를 넘겨주고 다시 받아서 저장하는
+//! 그래서 [`collect_snapshot`] 에 이전 결과를 넘겨주고 다시 받아서 저장하는
 //! 방식을 사용합니다.
 
 use std::fs;
@@ -127,7 +127,7 @@ pub fn parse_proc_stat(content: &str) -> Result<CpuTimes, String> {
 ///
 /// WHY `saturating_sub` 를 쓰는가:
 /// 카운터가 리셋되거나(재부팅, 값 역류) 계산 순서가 뒤바뀌면 음수가 됩니다.
-/// `u64` 는 음수가 없으므로 포화减法(0으로clamp)로 안전하게 막습니다.
+/// `u64` 는 음수가 없으므로 포화 뺄셈(0으로 고정)로 안전하게 막습니다.
 pub fn calculate_cpu_usage_percent(previous: CpuTimes, current: CpuTimes) -> f64 {
     let total_delta = current.total.saturating_sub(previous.total);
     let idle_delta = current.idle.saturating_sub(previous.idle);
@@ -242,7 +242,7 @@ pub fn parse_nvidia_smi_output(output: &str) -> Result<GpuStats, String> {
             format!("GPU 사용률 값 '{}' 을(를) 숫자로 변환할 수 없습니다: {}", parts[number_start + 2], error)
         })?;
 
-    // WHY: 전체 메모리가 0으로 reported 되는异常情况이 있어 0으로 나누는 연산을 피합니다.
+    // WHY: 전체 메모리가 0으로 reported 되는 예외 상황이 있어 0으로 나누는 연산을 피합니다.
     let memory_used_percent = if memory_total_mib == 0 {
         0.0
     } else {

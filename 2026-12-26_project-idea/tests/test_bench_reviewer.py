@@ -37,7 +37,7 @@ from bench_reviewer import cli, config, git_runner, llm_analyzer, metrics
 # 테스트 공통 상수
 # ---------------------------------------------------------------------------
 
-# 실제 실행되는 벤치마크 명령. 현재 인터프리터를直接使用하지 않고 경로에 공백이
+# 실제 실행되는 벤치마크 명령. 현재 인터프리터를 직접 사용하지 않고 경로에 공백이
 # 있어도 안전하게 동작하도록 따옴표로 감싼다.
 _PYTHON_EXE = sys.executable or "python3"
 SUCCESS_COMMAND = f'"{_PYTHON_EXE}" -c "print(1)"'

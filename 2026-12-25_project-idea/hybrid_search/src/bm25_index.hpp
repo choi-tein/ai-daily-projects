@@ -18,7 +18,7 @@ namespace hybrid_search {
 // ---------------------------------------------------------------------------
 
 // BM25 단어 빈도 포화 계수 k1.
-// 왜 필요한가: 토큰이 많이出现할수록 점수가 무한히 커지는 것을 막아,
+// 왜 필요한가: 토큰이 많이 나타날수록 점수가 무한히 커지는 것을 막아,
 // 일정 수준을 넘으면 점수 증가가 포화( saturate )되도록 만든다.
 // 값이 클수록 "단어 빈도가 높음"을 크게 평가한다. 1.2~2.0 이 일반적이며 1.5 사용.
 constexpr double kDefaultBm25K1 = 1.5;
@@ -30,8 +30,8 @@ constexpr double kDefaultBm25K1 = 1.5;
 constexpr double kDefaultBm25B = 0.75;
 
 // 검색 결과 기본 개수.
-// 왜 필요한가: 호출자가 top_k 를 지정하지 않았을 때返す 개수를 정한다.
-// 너무 많으면 노이즈, 너무 적으면召回율이 떨어지므로 5 를 기본값으로 둔다.
+// 왜 필요한가: 호출자가 top_k 를 지정하지 않았을 때 반환할 개수를 정한다.
+// 너무 많으면 노이즈, 너무 적으면 재현율이 떨어지므로 5 를 기본값으로 둔다.
 constexpr std::size_t kDefaultTopK = 5;
 
 //.snippet(발췌) 최대 길이(문자 수).
@@ -70,7 +70,7 @@ struct SearchResult {
     double score = 0.0;      // BM25 유사도 점수(클수록relatedness가 높음)
 };
 
-// search() の 반환값: 쿼리 정보와 결과 전체를 한 번에 전달한다.
+// search()의 반환값: 쿼리 정보와 결과 전체를 한 번에 전달한다.
 struct SearchResponse {
     std::string query;                  // 원본 쿼리 문자열
     double elapsed_ms = 0.0;            // 검색 소요 시간(밀리초) - 성능 측정용

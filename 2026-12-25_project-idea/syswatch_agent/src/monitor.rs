@@ -16,7 +16,7 @@ use crate::config::MonitorConfig;
 
 /// 고정 개수만 보관하는 원형 버퍼(ring buffer)입니다.
 ///
-/// WHY: 모니터링 에이전트는 오래된数据进行 계속 메모리에 쌓아두면 결국 메모리를 계속 소비합니다.
+/// WHY: 모니터링 에이전트는 오래된 데이터를 계속 메모리에 쌓아두면 결국 메모리를 계속 소비합니다.
 /// 개수를 정해두면 메모리 사용량이 항상 일정하게 유지되므로 장기 실행 서버에서도 안전합니다.
 #[derive(Debug, Clone)]
 pub struct MetricRingBuffer {

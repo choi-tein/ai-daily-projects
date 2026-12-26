@@ -29,7 +29,7 @@ const std::vector<std::string>& supported_extension_list() {
     return kSupportedExtensions;
 }
 
-// steady_clock 시작 시점부터 지금までの 경과 밀리초를 계산한다.
+// steady_clock 시작 시점부터 지금까지의 경과 밀리초를 계산한다.
 // 성능 측정이 search 로직과 섞이지 않도록 별도 함수로 분리했다.
 double elapsed_milliseconds(const std::chrono::steady_clock::time_point& start_time) {
     const auto end_time = std::chrono::steady_clock::now();
@@ -39,7 +39,7 @@ double elapsed_milliseconds(const std::chrono::steady_clock::time_point& start_t
 }  // namespace
 
 bool is_supported_extension(const std::string& extension) {
-    // "." 없이 넘어오는 경우(.md vs md)도同じ 기준으로 비교하기 위해 접두어를 맞춰준다.
+    // "." 없이 넘어오는 경우(.md vs md)도 같은 기준으로 비교하기 위해 접두어를 맞춰준다.
     std::string normalized_extension;
     normalized_extension.reserve(extension.size() + 1);
     if (!extension.empty() && extension.front() != '.') {
@@ -286,7 +286,7 @@ std::size_t Bm25Index::index_directory(const std::string& root_directory_path) {
         throw std::runtime_error("디렉토리가 아닙니다: " + root_directory_path);
     }
 
-    // 권한 없는 하위 디렉토리는 예외 대신 건너뛰어야 색인 전체가中断되지 않는다.
+    // 권한 없는 하위 디렉토리는 예외 대신 건너뛰어야 색인 전체가 중단되지 않는다.
     std::filesystem::recursive_directory_iterator directory_iterator(
         root_directory_path,
         std::filesystem::directory_options::skip_permission_denied,
@@ -297,7 +297,7 @@ std::size_t Bm25Index::index_directory(const std::string& root_directory_path) {
 
     for (; directory_iterator != std::filesystem::recursive_directory_iterator();
          directory_iterator.increment(path_error)) {
-        // 순중 도중 접근 오류가 났다면 현재까지의 결과로 종료하는 편이用户体验에 낫다.
+        // 순회 도중 접근 오류가 났다면 현재까지의 결과로 종료하는 편이사용자 경험에 낫다.
         if (path_error) {
             break;
         }
@@ -365,7 +365,7 @@ SearchResponse Bm25Index::search(const std::string& query_text, std::size_t top_
         }
 
         const double document_frequency = static_cast<double>(term_entry->second.size());
-        // IDF: 드물게出现的 단어가 변별력이 크므로 log 스케일로 가중치를 준다.
+        // IDF: 드물게 나타나는 단어가 변별력이 크므로 log 스케일로 가중치를 준다.
         const double inverse_document_frequency = std::log(
             (static_cast<double>(documents_.size()) - document_frequency + 0.5) /
                 (document_frequency + 0.5) +

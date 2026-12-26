@@ -263,7 +263,7 @@ fn parse_args_returns_help_for_help_flags() {
     for flag in ["--help", "-h"] {
         match parse_args(["syswatch_agent", flag]) {
             Ok(ParseOutcome::ShowHelp(text)) => {
-                assert!(!text.trim().is_empty(), "{flag} 플래그는 사용 가능한 도움말을返回해야 한다");
+                assert!(!text.trim().is_empty(), "{flag} 플래그는 사용 가능한 도움말을 반환해야 한다");
             }
             Ok(ParseOutcome::Run(_)) => panic!("{flag} 플래그는 ShowHelp를 반환해야 한다"),
             Err(error) => panic!("{flag} 플래그는 성공해야 한다: {error}"),
@@ -485,7 +485,7 @@ fn escape_json_string_escapes_whitespace_and_control_characters() {
     assert!(escaped.contains("\\u"), "제어 문자는 \\u 형태로 인코딩되어야 한다: {escaped}");
     assert!(
         escaped.chars().all(|c| c.is_ascii_graphic() || c == ' '),
-        "결과에는印花 가능한 문자만 남아야 한다: {escaped}"
+        "결과에는 출력 가능한 문자만 남아야 한다: {escaped}"
     );
 }
 

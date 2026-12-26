@@ -85,7 +85,7 @@ fn main() -> ExitCode {
         // 4-5. 링 버퍼에 저장 (오래된 지표는 자동으로 밀려 나감)
         buffer.push(snapshot);
 
-        // 4-6. 이상事件이 있다면 최근 스냅샷과 함께 JSON 덤프 작성
+        // 4-6. 이상 이벤트가 있다면 최근 스냅샷과 함께 JSON 덤프 작성
         if let Some(event) = maybe_event {
             let recent_snapshots = buffer.snapshots_in_order();
             match write_dump_file(&config.output_dir, &event, &recent_snapshots) {

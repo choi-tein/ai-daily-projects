@@ -42,7 +42,7 @@ DIFF_TRUNCATION_SUFFIX = "\n... (diff 일부 생략)"
 def _make_output_snippet(text: str | None, max_chars: int = MAX_OUTPUT_SNIPPET_CHARS) -> str:
     """명령어 출력문에서 앞부분만 골라 읽기 쉬운 형태로 만듭니다.
 
-    stdout/stderr が 길면 원인 파악이 어려우므로,
+    stdout/stderr가 길면 원인 파악이 어려우므로,
     앞 ``max_chars`` 글자만 보고자 할 때 사용합니다.
 
     Args:
@@ -67,7 +67,7 @@ def resolve_commit_hash(repo_path: Path, git_ref: str) -> str:
     """git 참조에 대응하는 커밋 해시를 찾아 반환합니다.
 
     예를 들어 ``git_ref`` 가 ``"main"`` 또는 ``"abc123"`` 이면,
-    ``git rev-parse`` 명령으로 완전히展开된 커밋 해시(40자리 문자열)를 얻습니다.
+    ``git rev-parse`` 명령으로 완전히 풀어진 커밋 해시(40자리 문자열)를 얻습니다.
 
     Args:
         repo_path: 대상 git 저장소 경로입니다.
@@ -103,7 +103,7 @@ def get_git_diff(
     """두 커밋 사이의 차이(diff)를 문자열로 돌려줍니다.
 
     ``base_ref`` 에서 ``target_ref`` 로 가는 방향의 diff 를 얻습니다.
-   也就是 ``git diff base_ref target_ref`` 의 실행 결과입니다.
+   즉 ``git diff base_ref target_ref`` 의 실행 결과입니다.
 
     diff 가 ``max_chars`` 글자를 넘으면 뒤쪽을 잘라내고,
     잘렸다는 안내 문구를 마지막에 붙여 돌려줍니다.

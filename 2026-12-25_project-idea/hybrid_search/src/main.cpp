@@ -26,7 +26,7 @@ namespace {
 // 사용법 안내
 // ---------------------------------------------------------------------------
 // 왜ostream 을 인자로 받을까요?
-//  正常使用(정상 사용) 안내는 stdout 으로, 오류 안내는 stderr 로 보내야 하기 때문입니다.
+//  정상 사용 안내는 stdout 으로, 오류 안내는 stderr 로 보내야 하기 때문입니다.
 //   그래서 출력 대상만 바꿔서 이 함수 하나를 재사용할 수 있습니다.
 void print_usage(std::ostream& out)
 {
@@ -91,7 +91,7 @@ bool parse_positive_integer(const std::string& text, std::size_t& out_value)
     }
 
     if (parsed == 0ULL) {
-        // 0 は 허용하지 않음: "0개를 달라"는 요청은 오류로 취급합니다.
+        // 0은 허용하지 않음: "0개를 달라"는 요청은 오류로 취급합니다.
         return false;
     }
 

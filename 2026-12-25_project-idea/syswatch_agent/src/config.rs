@@ -184,7 +184,7 @@ where
                 config.max_iterations = Some(parse_positive_u64(flag, &raw)?);
             }
             _ => {
-                // 오타를立刻 알려주는 편이 "조용히 기본값으로 실행"보다 훨씬 디버깅이 쉽다.
+                // 오타를 즉시 알려주는 편이 "조용히 기본값으로 실행"보다 훨씬 디버깅이 쉽다.
                 return Err(format!(
                     "알 수 없는 플래그 `{flag}` 입니다. 플래그 이름이나 철자를 확인하세요.\n\
                      사용 가능한 플래그와 예시는 아래 안내문을 참고하세요.\n\n{}",
@@ -303,7 +303,7 @@ fn parse_percent(flag: &str, raw: &str) -> Result<f64, String> {
 
 /// 덤프 저장 경로를 [`PathBuf`]로 변환한다.
 ///
-/// 입력: 사용자为原料输入로 받은 문자열
+/// 입력: 사용자 입력으로 받은 문자열
 /// 출력: `Ok(PathBuf)` 또는 빈 경로에 대한 `Err`
 fn parse_output_dir(raw: &str) -> Result<PathBuf, String> {
     // 공백만 입력된 경우도 "빈 경로"로 간주해야 저장 시점까지 문제를 미루지 않는다.

@@ -13,6 +13,20 @@
 
 Git 저장소의 직전 커밋(`HEAD~1`)과 현재 커밋(`HEAD`)에서 같은 벤치마크 명령을 반복 실행해 실행 시간을 비교하고, 기준치(기본 10%) 이상 느려지면 `git diff`와 수치를 로컬 LLM에 보내 한국어 원인 분석 리포트를 만들어 주는 파이썬 CLI 도구입니다.
 
+### 실행 흐름도
+
+```mermaid
+flowchart LR
+    A["CLI 인자 입력<br/>(cli.py)"] --> B["설정·저장소 검증<br/>(config.py)"]
+    B --> C["임시 worktree 생성<br/>HEAD~1 / HEAD<br/>(git_runner.py)"]
+    C --> D["벤치마크 반복 실행<br/>(기본 3회)"]
+    D --> E["통계 비교·회귀 판정<br/>benchmark_result.json<br/>(metrics.py)"]
+    E --> F{"임계치(10%) 초과?"}
+    F -->|"예"| G["git diff + 수치 전달<br/>로컬 LLM 분석<br/>(llm_analyzer.py)"]
+    F -->|"아니오 / --skip-llm"| H["리포트 요약 저장"]
+    G --> H["analysis_report.md<br/>저장 및 정리"]
+```
+
 ### 주요 파일 역할
 
 - `pyproject.toml`: 파이썬 패키지 정보와 실행 명령 이름(`bench-reviewer`)을 정의합니다. 외부 라이브러리 없이 파이썬 표준 라이브러리만 사용합니다.
@@ -65,6 +79,21 @@ python3 -m bench_reviewer.cli \
 ### 한 줄 요약
 
 `tokio` + `axum` + `reqwest` 기반으로 `/v1/chat/completions`(비스트리밍 및 SSE 스트리밍) 요청을 로컬 LLM 백엔드(vLLM, llama.cpp 등)로 투명하게 중계하면서, 동시 실행 세마포어와 `X-Priority: high | low` 우선순위 대기열, 요청별 처리 시간·토큰 수 JSON 로그를 남기는 단일 바이너리 프록시입니다.
+
+### 실행 흐름도
+
+```mermaid
+flowchart LR
+    A["클라이언트 요청<br/>POST /v1/chat/completions"] --> B["헤더·본문 파싱<br/>X-Priority: high | low<br/>(proxy.rs)"]
+    B --> C["우선순위 스케줄러<br/>동시 실행 슬롯 대기<br/>(priority.rs)"]
+    C -->|"high 우선 배정"| D["로컬 LLM 백엔드 중계<br/>127.0.0.1:5712"]
+    D --> E{"stream: true?"}
+    E -->|"예 (SSE)"| F["실시간 스트림 청크 중계"]
+    E -->|"아니오"| G["JSON 응답 그대로 반환"]
+    F --> H["토큰 수·처리 시간<br/>JSON 로그 1줄 출력<br/>(logging.rs)"]
+    G --> H
+    H --> I["슬롯 자동 반환<br/>(PriorityPermit Drop)"]
+```
 
 ### 주요 파일 역할
 

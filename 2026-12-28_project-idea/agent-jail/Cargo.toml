@@ -1,0 +1,7 @@
+[package]
+name = "agent-jail"
+version = "0.1.0"
+edition = "2021"
+description = "로컬 AI 에이전트를 위한 초경량 코드 실행 샌드박스 및 감사 CLI"
+
+[dependencies]

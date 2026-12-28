@@ -1,0 +1,71 @@
+{
+  "input_mp4_path": "./demo_output/demo_input.mp4",
+  "output_dir": "./demo_output",
+  "is_demo_mode": true,
+  "decoder_backend": "synthetic-demo",
+  "scene_diff_threshold": 0.250000,
+  "chunk_duration_seconds": 5.000000,
+  "target_sample_rate_hz": 16000,
+  "mp4_summary": {
+    "is_valid_mp4": true,
+    "major_brand": "isom",
+    "file_size_bytes": 578,
+    "movie_duration_seconds": 6.000000,
+    "tracks": [
+      {
+        "track_id": 1,
+        "timescale": 1000,
+        "duration_units": 0,
+        "duration_seconds": 6.000000
+      },
+      {
+        "track_id": 2,
+        "timescale": 16000,
+        "duration_units": 0,
+        "duration_seconds": 6.000000
+      }
+    ]
+  },
+  "keyframes": [
+    {
+      "index": 0,
+      "timestamp_seconds": 0.000000,
+      "diff_score": 1.000000,
+      "file_name": "keyframe_000.png"
+    },
+    {
+      "index": 1,
+      "timestamp_seconds": 1.500000,
+      "diff_score": 1.000000,
+      "file_name": "keyframe_001.png"
+    },
+    {
+      "index": 2,
+      "timestamp_seconds": 3.000000,
+      "diff_score": 0.988542,
+      "file_name": "keyframe_002.png"
+    },
+    {
+      "index": 3,
+      "timestamp_seconds": 4.500000,
+      "diff_score": 1.000000,
+      "file_name": "keyframe_003.png"
+    }
+  ],
+  "audio_chunks": [
+    {
+      "index": 0,
+      "start_seconds": 0.000000,
+      "end_seconds": 5.000000,
+      "sample_count": 80000,
+      "file_name": "audio_chunk_000.wav"
+    },
+    {
+      "index": 1,
+      "start_seconds": 5.000000,
+      "end_seconds": 6.000000,
+      "sample_count": 16000,
+      "file_name": "audio_chunk_001.wav"
+    }
+  ]
+}

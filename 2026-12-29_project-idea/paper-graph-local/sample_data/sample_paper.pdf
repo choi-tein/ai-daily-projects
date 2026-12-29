@@ -1,0 +1,128 @@
+%PDF-1.4
+%‚„œ”
+4 0 obj
+<</Type /Page
+/Parent 2 0 R
+/MediaBox [0 0 595 842]
+/Resources <</Font <</F1 3 0 R>>>>
+/Contents 5 0 R>>
+endobj
+5 0 obj
+<</Length 894 >>
+stream
+BT
+/F1 11 Tf
+1 0 0 rg
+50 760 Td
+(Local Knowledge Graphs for Technical Documents) Tj
+50 746 Td
+() Tj
+50 732 Td
+(1. Introduction) Tj
+50 718 Td
+() Tj
+50 704 Td
+(Retrieval-augmented generation often fails when answers span) Tj
+50 690 Td
+(multiple chunks of a long technical paper. Flat chunking breaks) Tj
+50 676 Td
+(the link between a method description and its reported numbers.) Tj
+50 662 Td
+(We build a local knowledge graph on an RTX 4090 workstation so) Tj
+50 648 Td
+(document metadata never leaves the user's machine.) Tj
+50 634 Td
+() Tj
+50 620 Td
+(2. Method) Tj
+50 606 Td
+() Tj
+50 592 Td
+(The pipeline parses PDF layout blocks and extracts triples in) Tj
+50 578 Td
+(JSON format with three relation types: concept, claim, and) Tj
+50 564 Td
+(limitation. A lightweight model labels spans, and the resulting) Tj
+50 550 Td
+(graph is stored in a single SQLite file for fast local queries.) Tj
+ET
+endstream
+endobj
+6 0 obj
+<</Type /Page
+/Parent 2 0 R
+/MediaBox [0 0 595 842]
+/Resources <</Font <</F1 3 0 R>>>>
+/Contents 7 0 R>>
+endobj
+7 0 obj
+<</Length 800 >>
+stream
+BT
+/F1 11 Tf
+1 0 0 rg
+50 760 Td
+(3. Evaluation) Tj
+50 746 Td
+() Tj
+50 732 Td
+(On a 120-paper benchmark the graph improves multi-hop reasoning) Tj
+50 718 Td
+(accuracy by 18 percent over plain chunk retrieval. Median query) Tj
+50 704 Td
+(latency stays under 90 milliseconds on the local GPU node.) Tj
+50 690 Td
+() Tj
+50 676 Td
+(4. Limitations) Tj
+50 662 Td
+() Tj
+50 648 Td
+(Scanned PDFs still require OCR before extraction can start, and) Tj
+50 634 Td
+(entity normalization remains difficult when the same concept) Tj
+50 620 Td
+(appears with different abbreviations across sections.) Tj
+50 606 Td
+() Tj
+50 592 Td
+(5. Conclusion) Tj
+50 578 Td
+() Tj
+50 564 Td
+(A local SQLite-backed graph makes technical document retrieval) Tj
+50 550 Td
+(both private and structurally aware at practical latency.) Tj
+ET
+endstream
+endobj
+3 0 obj
+<</Type /Font
+/Subtype /Type1
+/BaseFont /Helvetica>>
+endobj
+2 0 obj
+<</Type /Pages
+/Kids [4 0 R 6 0 R]
+/Count 2>>
+endobj
+1 0 obj
+<</Type /Catalog
+/Pages 2 0 R>>
+endobj
+xref
+0 8
+0000000000 65535 f 
+0000002176 00000 n 
+0000002115 00000 n 
+0000002047 00000 n 
+0000000015 00000 n 
+0000000143 00000 n 
+0000001078 00000 n 
+0000001206 00000 n 
+trailer
+<</Size 8
+/Root 1 0 R>>
+startxref
+2223
+%%EOF

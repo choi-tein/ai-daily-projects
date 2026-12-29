@@ -1,0 +1,46 @@
+# delta-watch 기본 수집 설정 파일
+# 동시에 요청할 최대 URL 수와 저장 경로를 여기서 관리합니다.
+max_concurrency = 4
+timeout_seconds = 15
+database_path = "delta_watch.db"
+output_dir = "diffs"
+
+[[sources]]
+name = "rust-blog"
+url = "https://blog.rust-lang.org/"
+
+[[sources]]
+name = "rust-releases"
+url = "https://www.rust-lang.org/"
+
+[[sources]]
+name = "python-docs"
+url = "https://docs.python.org/3/"
+
+[[sources]]
+name = "python-whatsnew"
+url = "https://docs.python.org/3/whatsnew/index.html"
+
+[[sources]]
+name = "tokio-docs"
+url = "https://tokio.rs/"
+
+[[sources]]
+name = "serde-docs"
+url = "https://serde.rs/"
+
+[[sources]]
+name = "sqlite-news"
+url = "https://www.sqlite.org/changes.html"
+
+[[sources]]
+name = "iana-example"
+url = "https://example.com/"
+
+[[sources]]
+name = "httpbin-html"
+url = "https://httpbin.org/html"
+
+[[sources]]
+name = "ietf-rfc-index"
+url = "https://www.rfc-editor.org/"

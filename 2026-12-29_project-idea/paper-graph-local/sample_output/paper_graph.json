@@ -1,0 +1,81 @@
+{
+  "document_name": "제목 없는 문서",
+  "file_path": "sample_data/sample_paper.pdf",
+  "total_pages": 2,
+  "summary": "",
+  "nodes": [
+    {
+      "type": "concept",
+      "label": "Overview",
+      "summary": "Local Knowledge Graphs for Technical Documents",
+      "evidence_page": 1
+    },
+    {
+      "type": "concept",
+      "label": "1. Introduction",
+      "summary": "Retrieval-augmented generation often fails when answers span multiple chunks of a long technical paper. Flat chunking breaks the link between a method descripti",
+      "evidence_page": 1
+    },
+    {
+      "type": "concept",
+      "label": "2. Method",
+      "summary": "The pipeline parses PDF layout blocks and extracts triples in JSON format with three relation types: concept, claim, and limitation. A lightweight model labels ",
+      "evidence_page": 1
+    },
+    {
+      "type": "claim",
+      "label": "3. Evaluation",
+      "summary": "On a 120-paper benchmark the graph improves multi-hop reasoning accuracy by 18 percent over plain chunk retrieval. Median query latency stays under 90 milliseco",
+      "evidence_page": 2
+    },
+    {
+      "type": "limitation",
+      "label": "4. Limitations",
+      "summary": "Scanned PDFs still require OCR before extraction can start, and entity normalization remains difficult when the same concept appears with different abbreviation",
+      "evidence_page": 2
+    },
+    {
+      "type": "claim",
+      "label": "5. Conclusion",
+      "summary": "A local SQLite-backed graph makes technical document retrieval both private and structurally aware at practical latency.",
+      "evidence_page": 2
+    }
+  ],
+  "edges": [
+    {
+      "source_label": "없음",
+      "relation": "supports",
+      "target_label": "없음",
+      "description": "Overview에서 1. Introduction로 이어지는 흐름",
+      "evidence_page": 1
+    },
+    {
+      "source_label": "없음",
+      "relation": "supports",
+      "target_label": "없음",
+      "description": "1. Introduction에서 2. Method로 이어지는 흐름",
+      "evidence_page": 1
+    },
+    {
+      "source_label": "없음",
+      "relation": "supports",
+      "target_label": "없음",
+      "description": "2. Method에서 3. Evaluation로 이어지는 흐름",
+      "evidence_page": 2
+    },
+    {
+      "source_label": "없음",
+      "relation": "limits",
+      "target_label": "없음",
+      "description": "3. Evaluation에서 4. Limitations로 이어지는 흐름",
+      "evidence_page": 2
+    },
+    {
+      "source_label": "없음",
+      "relation": "supports",
+      "target_label": "없음",
+      "description": "4. Limitations에서 5. Conclusion로 이어지는 흐름",
+      "evidence_page": 2
+    }
+  ]
+}

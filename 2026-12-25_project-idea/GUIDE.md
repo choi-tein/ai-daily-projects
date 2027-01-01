@@ -124,3 +124,21 @@ python3 -m unittest discover -s tests -v
 1. **`hybrid_search` 확장**: `run_vector_search()` 부분을 `PyTorch` 또는 `ONNX Runtime` 임베딩 백엔드로 교체해 의미 검색 정확도 향상
 2. **두 프로젝트 연결**: `syswatch_agent`와 `hybrid_search`를 하나의 MCP 도구 서버로 묶어 로컬 에이전트에서 바로 조회
 3. **자동 정리 습관**: 테스트 때 만든 `/tmp/syswatch_smoke` 폴더는 필요 없으면 `rm -rf /tmp/syswatch_smoke`로 지우셔도 됩니다.
+
+---
+
+## OCR 경험자 눈높이 해설 & CS 기본기
+
+### `syswatch_agent` (Rust)
+- **OCR 경험과 연결하기**: OCR 서버가 배치 추론 중 OOM으로 죽기 직전의 VRAM·CPU 기록을 남겨 두는 **블랙박스 로그**와 같습니다.
+- **건져갈 CS/언어 기본기**:
+  - **Linux `/proc` 파일시스템**: OS가 CPU·메모리 상태를 텍스트 파일처럼 보여 주는 창구.
+  - **링 버퍼**: 크기를 고정하고 오래된 값부터 덮어쓰는 큐 (메모리 누수 방지, 삽입 `O(1)`).
+  - **Rust `Result` / `Option`**: 실패 가능성을 컴파일 시점에 강제 확인해 예외 누락을 막는 타입.
+
+### `hybrid_search` (C++17 + Python)
+- **OCR 경험과 연결하기**: OCR 후처리에서 문자 사전(lexicon)으로 단어를 빠르게 찾고, 모델 신뢰도와 규칙 점수를 합쳐 최종 후보를 고르는 과정과 같습니다.
+- **건져갈 CS/언어 기본기**:
+  - **역색인(Inverted Index)**: 책 뒤의 찾아보기처럼 `단어 → 위치` 표를 미리 만들어 검색을 빠르게 하는 자료구조.
+  - **RRF(Reciprocal Rank Fusion)**: 서로 다른 점수 체계(키워드 vs 벡터)를 순위(`rank`)만으로 안전하게 합치는 공식.
+  - **`stdout` vs `stderr` 분리**: 데이터(JSON)와 사람용 로그를 갈라야 파이프(`| jq`) 연결이 깨지지 않습니다.

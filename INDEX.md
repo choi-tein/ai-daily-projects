@@ -1,9 +1,11 @@
 # AI Daily Projects 전체 목차 (`INDEX.md`)
 
-총 **14개** 프로젝트가 자동 색인되어 있습니다.
+총 **16개** 프로젝트가 자동 색인되어 있습니다.
 
 | 날짜 | 프로젝트 | 언어 | 한 줄 요약 | 문서 |
 | --- | --- | --- | --- | --- |
+| 2027-01-01 | [`snap-dedup`](https://github.com/choi-tein/ai-daily-projects/tree/main/2027-01-01_project-idea/snap-dedup) | Rust | 파일 앞부분에 바이트가 삽입되어도 뒤쪽 청크 경계가 밀리지 않아 중복 제거율이 훨씬 잘 유지됩니다. 대신 청킹 연산량이 조금 더 늘어납니다. | [GUIDE](https://github.com/choi-tein/ai-daily-projects/blob/main/2027-01-01_project-idea/GUIDE.md) · [REPORT](https://github.com/choi-tein/ai-daily-projects/blob/main/2027-01-01_project-idea/REPORT.md) |
+| 2027-01-01 | [`voice-ops-local`](https://github.com/choi-tein/ai-daily-projects/tree/main/2027-01-01_project-idea/voice-ops-local) | Python | 별도 패키지 설치 없이 바로 실행·테스트할 수 있습니다. 대신 faster-whisper와 외부 TTS는 선택 의존성으로 두고 미설치 시 명확한 안내 또는 내장 WAV 알림음으로 대체합니다. | [GUIDE](https://github.com/choi-tein/ai-daily-projects/blob/main/2027-01-01_project-idea/GUIDE.md) · [REPORT](https://github.com/choi-tein/ai-daily-projects/blob/main/2027-01-01_project-idea/REPORT.md) |
 | 2026-12-31 | [`trace-vault-cpp`](https://github.com/choi-tein/ai-daily-projects/tree/main/2026-12-31_project-idea/trace-vault-cpp) | C++ | RTX 4090 서버에서 로컬 LLM 추론과 여러 에이전트 워크플로우를 24시간 운영하면 TTFT(첫 토큰 지연), TPS(초당 토큰 수), 프롬프트/응답 길이, 모델명, GPU 온도/전력, KV 캐시 히트율 같은 트레이스 데이터가 빠르게 수십 GB로 | [GUIDE](https://github.com/choi-tein/ai-daily-projects/blob/main/2026-12-31_project-idea/GUIDE.md) · [REPORT](https://github.com/choi-tein/ai-daily-projects/blob/main/2026-12-31_project-idea/REPORT.md) |
 | 2026-12-31 | [`wt-swarm`](https://github.com/choi-tein/ai-daily-projects/tree/main/2026-12-31_project-idea/wt-swarm) | Rust | 하나의 저장소에서 여러 AI 에이전트나 스킬에 동시에 리팩터링·버그 수정·테스트 작성을 맡기면 파일 충돌, 브랜치 뒤섞임, 반복 빌드로 작업이 꼬이기 쉽습니다. Git worktree를 기반으로 작업별 격리 디렉터리를 자동 관리하고, 각 에이전트의 진 | [GUIDE](https://github.com/choi-tein/ai-daily-projects/blob/main/2026-12-31_project-idea/GUIDE.md) · [REPORT](https://github.com/choi-tein/ai-daily-projects/blob/main/2026-12-31_project-idea/REPORT.md) |
 | 2026-12-30 | [`ast-pulse-cpp`](https://github.com/choi-tein/ai-daily-projects/tree/main/2026-12-30_project-idea/ast-pulse-cpp) | C++, Python | AI 코딩 에이전트에게 대규모 저장소 수정을 맡기면 파일을 통째로 읽느라 컨텍스트 토큰을 낭비하고, 호출 관계를 놓쳐 연쇄 빌드 에러를 내곤 합니다. C++로 수만 개 소스 파일의 심볼·호출 그래프·타입 의존성을 밀리초 단위로 증분 파싱해, 변경 대상 | [GUIDE](https://github.com/choi-tein/ai-daily-projects/blob/main/2026-12-30_project-idea/GUIDE.md) · [REPORT](https://github.com/choi-tein/ai-daily-projects/blob/main/2026-12-30_project-idea/REPORT.md) |

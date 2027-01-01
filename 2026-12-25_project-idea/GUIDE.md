@@ -104,8 +104,23 @@ cargo test
 
 ---
 
-## 5. 다음 단계 추천
+## 5. 마일스톤 2 업데이트 (`hybrid_search/hybrid_rrf.py`)
 
-1. **`hybrid_search` 확장**: Python 임베딩(`PyTorch` 또는 `ONNX Runtime`)을 붙여 BM25 결과와 벡터 검색 결과를 합치는 하이브리드 검색 추가
+`PROJECT_DECISIONS.md`에 확정한 JSON 스키마와 색인 제외 규칙(숨김/`.git`, `build/`, `target/`, 바이너리, 1MB 이상 제외)을 그대로 지키는 **하이브리드 RRF 병합 레이어**를 추가했습니다.
+
+- `hybrid_search/hybrid_rrf.py`: C++ `bm25_cli` 키워드 결과 + 문자 n-gram/단어 코사인 유사도 벡터 결과를 **RRF(Reciprocal Rank Fusion)**로 병합
+- `hybrid_search/tests/test_hybrid_rrf.py`: RRF 교집합 우선 정렬, 한글 부분 일치, 숨김/바이너리 제외, 스키마 검증 테스트 4종
+
+```bash
+cd ~/ai-sandbox/2026-12-25_project-idea/hybrid_search
+python3 hybrid_rrf.py .. "BM25 하이브리드" --top-k 5
+python3 -m unittest discover -s tests -v
+```
+
+---
+
+## 6. 다음 단계 추천
+
+1. **`hybrid_search` 확장**: `run_vector_search()` 부분을 `PyTorch` 또는 `ONNX Runtime` 임베딩 백엔드로 교체해 의미 검색 정확도 향상
 2. **두 프로젝트 연결**: `syswatch_agent`와 `hybrid_search`를 하나의 MCP 도구 서버로 묶어 로컬 에이전트에서 바로 조회
 3. **자동 정리 습관**: 테스트 때 만든 `/tmp/syswatch_smoke` 폴더는 필요 없으면 `rm -rf /tmp/syswatch_smoke`로 지우셔도 됩니다.

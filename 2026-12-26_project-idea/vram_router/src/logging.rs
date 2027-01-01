@@ -37,22 +37,6 @@ impl TokenUsage {
             && self.completion_tokens.is_none()
             && self.total_tokens.is_none()
     }
-
-    /// `source`에 있는 값으로 `self`의 빈 필드(None)만 채웁니다.
-    ///
-    /// 이미 값이 존재하는 필드는 덮어쓰지 않아, 초기 청크의 값이
-    /// 이후 청크의 누적 값에 의해 덮어써지지 않도록 합니다.
-    fn merge_from(&mut self, source: &TokenUsage) {
-        if self.prompt_tokens.is_none() {
-            self.prompt_tokens = source.prompt_tokens;
-        }
-        if self.completion_tokens.is_none() {
-            self.completion_tokens = source.completion_tokens;
-        }
-        if self.total_tokens.is_none() {
-            self.total_tokens = source.total_tokens;
-        }
-    }
 }
 
 /// 요청 1건에 대한 로깅 엔트리.

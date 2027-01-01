@@ -117,7 +117,8 @@ flowchart LR
 - `vram_router/src/config.rs`: 수신 주소, 백엔드 주소, 최대 동시 요청 수, 타임아웃 상수와 환경변수 로더(`load_config_from_env`)를 제공합니다.
 - `vram_router/src/priority.rs`: `X-Priority` 헤더를 해석하고, 빈 슬롯이 생길 때 `high` 대기열을 `low` 대기열보다 먼저 깨우는 우선순위 스케줄러(`PriorityScheduler`)와 자동 반환 가드(`PriorityPermit`)를 구현합니다.
 - `vram_router/src/logging.rs`: 비스트리밍 JSON 응답과 SSE 스트림 청크에서 토큰 사용량(`prompt_tokens`, `completion_tokens`, `total_tokens`)을 추출하고, 요청당 한 줄의 JSON 로그를 표준 출력으로 기록합니다.
-- `vram_router/src/proxy.rs`: `/health` 상태 확인 엔드포인트와 `/v1/chat/completions` 중계 핸들러(비스트리밍 버퍼 응답 및 SSE 실시간 스트리밍 중계)를 제공합니다.
+- `vram_router/src/metrics.rs`: **(마일스톤 2 추가)** 누적 요청 수·성공/실패 수·우선순위별 건수·누적 토큰 수·평균 지연 시간(ms) 및 `nvidia-smi` 기반 GPU VRAM 상태를 수집하는 lock-free 집계기입니다.
+- `vram_router/src/proxy.rs`: `/health`, **`/metrics`**, `/v1/chat/completions` 중계 핸들러(비스트리밍 버퍼 응답 및 SSE 실시간 스트리밍 중계)를 제공합니다.
 - `vram_router/tests/proxy_integration_test.rs`: 가짜 백엔드 서버를 띄워 상태 확인, 비스트리밍 중계, SSE 스트리밍 중계, `high` 우선 처리 순서, 잘못된 JSON 요청 처리, 헤더·토큰 파싱을 검증하는 통합 테스트입니다.
 
 ### 환경변수 설정

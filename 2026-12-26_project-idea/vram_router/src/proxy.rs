@@ -35,6 +35,7 @@ use crate::logging::{
     current_timestamp_epoch_ms, emit_request_log, extract_token_usage_from_json_bytes,
     merge_token_usage_from_sse_text, RequestLogEntry, TokenUsage,
 };
+use crate::metrics::{query_gpu_vram, GpuVramSnapshot, MetricsSnapshot, RouterMetrics};
 use crate::priority::{
     parse_priority_from_headers, PriorityPermit, PriorityScheduler, RequestPriority,
     SchedulerSnapshot,
@@ -46,8 +47,8 @@ use crate::priority::{
 /// - 백엔드(스트림 생성 측)와 클라이언트(스트림 소비 측)의 속도는 항상 다르다.
 /// - 채널이 너무 작으면 백엔드가 자꾸 멈춰서 전체 지연이 늘고,
 ///   너무 크면 클라이언트가 느려도 메모리에 청크가 쌓인다.
-/// - 32 는 "몇 청크 정도는 미리 받아두고buffers" 하며 BOTH 측의 속력 차이를 흡수하는
-///   무난한 값이다. (LLM SSE 청크는 보통 수 KB 단위)
+/// - 32는 몇 청크 정도를 미리 받아두고 양쪽의 속도 차이를 흡수하는
+///   무난한 값입니다. (LLM SSE 청크는 보통 수 KB 단위)
 const STREAM_CHANNEL_CAPACITY: usize = 32;
 
 /// 라우터 전역에서 공유되는 상태.
@@ -66,6 +67,8 @@ pub struct AppState {
     pub http_client: reqwest::Client,
     /// 우선순위/동시성 제어기. 내부가 `Arc` 기반이라 클론해도 같은 스케줄러를 공유한다.
     pub scheduler: PriorityScheduler,
+    /// 요청·토큰·지연 시간 누적 메트릭 집계기.
+    pub metrics: RouterMetrics,
     /// 요청 순번. 로그에서 요청을 구분할 수 있게 `req-1`, `req-2` ... 를 만든다.
     /// `Arc<AtomicU64>` 인 이유는 핸들러가AppState 클론을 받기 때문에
     /// "카운터만" 여러 핸들러가 함께 증가시켜야 하기 때문이다.
@@ -83,6 +86,7 @@ impl AppState {
             config,
             http_client,
             scheduler,
+            metrics: RouterMetrics::new(),
             request_counter: Arc::new(AtomicU64::new(0)),
         }
     }
@@ -107,6 +111,15 @@ struct HealthResponse {
     status: &'static str,
     #[serde(flatten)]
     scheduler: SchedulerSnapshot,
+    gpu_vram: Option<GpuVramSnapshot>,
+}
+
+/// `/metrics` 응답 본문.
+#[derive(Serialize)]
+struct MetricsResponse {
+    scheduler: SchedulerSnapshot,
+    metrics: MetricsSnapshot,
+    gpu_vram: Option<GpuVramSnapshot>,
 }
 
 /// 실제 라우트를 조립하는 진입점. `main.rs` 에서 이 함수의 결과를 serve 한다.
@@ -114,6 +127,8 @@ pub fn build_router(state: AppState) -> Router {
     Router::new()
         // 헬스체크: 프로세스가 살아있고 스케줄러가 응답할 수 있는지만 확인한다.
         .route("/health", get(handle_health))
+        // 관측성 메트릭: 누적 요청/토큰/평균 지연 시간/GPU VRAM 상태를 JSON으로 반환한다.
+        .route("/metrics", get(handle_metrics))
         // OpenAI 호환 chat completions 프록시. 경로를 그대로 둔다면
         // 클라이언트는 base URL 만 바꾸면 되고 코드 수정이 필요 없다.
         .route("/v1/chat/completions", post(handle_chat_completions))
@@ -127,6 +142,16 @@ async fn handle_health(State(state): State<AppState>) -> Json<HealthResponse> {
     Json(HealthResponse {
         status: "ok",
         scheduler: state.scheduler.snapshot(),
+        gpu_vram: query_gpu_vram(),
+    })
+}
+
+/// GET /metrics
+async fn handle_metrics(State(state): State<AppState>) -> Json<MetricsResponse> {
+    Json(MetricsResponse {
+        scheduler: state.scheduler.snapshot(),
+        metrics: state.metrics.snapshot(),
+        gpu_vram: query_gpu_vram(),
     })
 }
 
@@ -154,6 +179,8 @@ async fn handle_chat_completions(
     let parsed_json: Value = match serde_json::from_slice::<Value>(&body_bytes) {
         Ok(json) => json,
         Err(error) => {
+            let elapsed_ms = request_start.elapsed().as_millis();
+            state.metrics.record_request(priority, false, elapsed_ms, None, None, None);
             // 실패한 요청도 로그에는 남겨야 "이상 요청 폭주"를 감지할 수 있다.
             emit_request_log(&RequestLogEntry {
                 request_id,
@@ -161,7 +188,7 @@ async fn handle_chat_completions(
                 is_streaming: false,
                 priority,
                 status_code: Some(StatusCode::BAD_REQUEST.as_u16()),
-                elapsed_ms: request_start.elapsed().as_millis(),
+                elapsed_ms,
                 prompt_tokens: None,
                 completion_tokens: None,
                 total_tokens: None,
@@ -204,6 +231,8 @@ async fn handle_chat_completions(
     let backend_response = match request_builder.body(body_bytes).send().await {
         Ok(response) => response,
         Err(error) => {
+            let elapsed_ms = request_start.elapsed().as_millis();
+            state.metrics.record_request(priority, false, elapsed_ms, None, None, None);
             // 이 시점에 `permit` 는 아직 살아 있지만, 여기서 함수를 반환하면서
             // 자동으로 Drop 되어 슬롯이 즉시 반납된다. (슬롯 누수 방지)
             emit_request_log(&RequestLogEntry {
@@ -212,7 +241,7 @@ async fn handle_chat_completions(
                 is_streaming,
                 priority,
                 status_code: Some(StatusCode::BAD_GATEWAY.as_u16()),
-                elapsed_ms: request_start.elapsed().as_millis(),
+                elapsed_ms,
                 prompt_tokens: None,
                 completion_tokens: None,
                 total_tokens: None,
@@ -235,6 +264,7 @@ async fn handle_chat_completions(
             priority,
             request_start,
             permit,
+            state.metrics.clone(),
         )
     } else {
         forward_buffered_response(
@@ -243,6 +273,7 @@ async fn handle_chat_completions(
             priority,
             is_streaming,
             request_start,
+            state.metrics.clone(),
         )
         .await
     }
@@ -262,6 +293,7 @@ fn forward_streaming_response(
     priority: RequestPriority,
     request_start: Instant,
     permit: PriorityPermit,
+    metrics: RouterMetrics,
 ) -> Response {
     // 백엔드 상태코드를 그대로 클라이언트에 전달해야 한다(200 이어야 SSE 로 동작).
     let backend_status = backend_response.status();
@@ -287,7 +319,7 @@ fn forward_streaming_response(
             match byte_stream.next().await {
                 Some(Ok(chunk)) => {
                     // (a) 라인 단위 누적 파싱 (토큰 계산용).
-                    //     here 토큰 집계는 phụ 작업이므로 UTF-8 로스가 있어도 로그 품질에는 영향이 없다.
+                    //     여기 토큰 집계는 보조 작업이므로 UTF-8 손실이 있어도 로그 품질에는 영향이 없습니다.
                     partial_line.push_str(&String::from_utf8_lossy(&chunk));
                     while let Some(newline_index) = partial_line.find('\n') {
                         let complete_line: String = partial_line[..newline_index].to_string();
@@ -326,15 +358,24 @@ fn forward_streaming_response(
             merge_token_usage_from_sse_text(&partial_line, &mut token_usage);
         }
 
-        // 스트림이 완전히 끝난 시점에 로그를 남긴다.
+        // 스트림이 완전히 끝난 시점에 로그와 메트릭을 남긴다.
         // (슬롯 점유시간 == 클라이언트가 데이터를 다 받은 시간이어야 정확하기 때문)
+        let elapsed_ms = request_start.elapsed().as_millis();
+        metrics.record_request(
+            priority,
+            failure.is_none() && backend_status.is_success(),
+            elapsed_ms,
+            token_usage.prompt_tokens,
+            token_usage.completion_tokens,
+            token_usage.total_tokens,
+        );
         emit_request_log(&RequestLogEntry {
             request_id,
             timestamp_epoch_ms: current_timestamp_epoch_ms(),
             is_streaming: true,
             priority,
             status_code: Some(backend_status.as_u16()),
-            elapsed_ms: request_start.elapsed().as_millis(),
+            elapsed_ms,
             prompt_tokens: token_usage.prompt_tokens,
             completion_tokens: token_usage.completion_tokens,
             total_tokens: token_usage.total_tokens,
@@ -376,6 +417,7 @@ async fn forward_buffered_response(
     priority: RequestPriority,
     is_streaming: bool,
     request_start: Instant,
+    metrics: RouterMetrics,
 ) -> Response {
     let backend_status = backend_response.status();
 
@@ -389,13 +431,15 @@ async fn forward_buffered_response(
     let body_bytes = match backend_response.bytes().await {
         Ok(bytes) => bytes,
         Err(error) => {
+            let elapsed_ms = request_start.elapsed().as_millis();
+            metrics.record_request(priority, false, elapsed_ms, None, None, None);
             emit_request_log(&RequestLogEntry {
                 request_id,
                 timestamp_epoch_ms: current_timestamp_epoch_ms(),
                 is_streaming,
                 priority,
                 status_code: Some(StatusCode::BAD_GATEWAY.as_u16()),
-                elapsed_ms: request_start.elapsed().as_millis(),
+                elapsed_ms,
                 prompt_tokens: None,
                 completion_tokens: None,
                 total_tokens: None,
@@ -411,13 +455,22 @@ async fn forward_buffered_response(
     // 본문이 JSON 이라면 usage 를 뽑고, 아니라면 0 으로 남는다(로그 포맷은 항상 동일하게).
     let token_usage = extract_token_usage_from_json_bytes(&body_bytes);
 
+    let elapsed_ms = request_start.elapsed().as_millis();
+    metrics.record_request(
+        priority,
+        backend_status.is_success(),
+        elapsed_ms,
+        token_usage.prompt_tokens,
+        token_usage.completion_tokens,
+        token_usage.total_tokens,
+    );
     emit_request_log(&RequestLogEntry {
         request_id,
         timestamp_epoch_ms: current_timestamp_epoch_ms(),
         is_streaming,
         priority,
         status_code: Some(backend_status.as_u16()),
-        elapsed_ms: request_start.elapsed().as_millis(),
+        elapsed_ms,
         prompt_tokens: token_usage.prompt_tokens,
         completion_tokens: token_usage.completion_tokens,
         total_tokens: token_usage.total_tokens,

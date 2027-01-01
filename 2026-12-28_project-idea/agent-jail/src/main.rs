@@ -1,4 +1,5 @@
 mod config;
+mod policy;
 mod sandbox;
 mod snapshot;
 
@@ -33,6 +34,24 @@ fn main() {
             process::exit(2);
         }
     };
+
+    // 선택적 정책 파일(AGENT_JAIL_POLICY 환경변수)이 지정된 경우 명령 허용 여부를 먼저 검사한다.
+    if let Ok(policy_path) = std::env::var("AGENT_JAIL_POLICY") {
+        let trimmed = policy_path.trim();
+        if !trimmed.is_empty() {
+            let loaded_policy = match policy::JailPolicy::load_from_file(std::path::Path::new(trimmed)) {
+                Ok(parsed) => parsed,
+                Err(message) => {
+                    eprintln!("정책 오류: {message}");
+                    process::exit(2);
+                }
+            };
+            if let Err(message) = loaded_policy.check_command(&jail_config.command) {
+                eprintln!("정책 차단: {message}");
+                process::exit(126);
+            }
+        }
+    }
 
     // 감시 대상 루트는 설정에 들어 있는 작업 디렉터리다.
     let root_dir = jail_config.working_dir.clone();

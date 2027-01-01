@@ -100,6 +100,12 @@ def build_arg_parser() -> argparse.ArgumentParser:
         help="스키마 분석에서 확인할 표본 행 수",
     )
     parser.add_argument(
+        "--max-retries",
+        type=int,
+        default=1,
+        help="SQL 실행 오류 시 에러 메시지를 LLM에 전달해 재시도할 횟수",
+    )
+    parser.add_argument(
         "--mock-sql",
         type=str,
         default=None,
@@ -126,7 +132,13 @@ def main(argv: list[str] | None = None) -> int:
         sql_query = _prepare_sql_query(args, schema_context, client)
 
         print("[3/5] 읽기 전용 질의를 실행합니다.")
-        query_result = execute_readonly_query(profiles, sql_query, max_rows=args.max_rows)
+        sql_query, query_result = _execute_with_retry(
+            args=args,
+            profiles=profiles,
+            schema_context=schema_context,
+            client=client,
+            initial_sql=sql_query,
+        )
         result_markdown = format_result_as_markdown(query_result)
 
         print("[4/5] 핵심 지표를 요약합니다.")
@@ -163,6 +175,45 @@ def _validate_arguments(args: argparse.Namespace) -> None:
         raise ValueError("표본 행 수는 1 이상이어야 합니다.")
     if args.timeout <= 0:
         raise ValueError("제한 시간은 0보다 커야 합니다.")
+    if args.max_retries < 0:
+        raise ValueError("재시도 횟수는 0 이상이어야 합니다.")
+
+
+def _execute_with_retry(
+    args: argparse.Namespace,
+    profiles: Sequence[Any],
+    schema_context: str,
+    client: LocalLLMClient | None,
+    initial_sql: str,
+) -> tuple[str, Any]:
+    """읽기 전용 SQL을 실행하고, 일반 오류 발생 시 LLM에 에러를 돌려보내 재시도한다.
+
+    보안 위반(UnsafeSQLError)은 우회 위험이 있으므로 재시도하지 않고 즉시 차단한다.
+    """
+    current_sql = initial_sql
+    attempts_allowed = 1 + (args.max_retries if client is not None and not args.mock_sql else 0)
+    last_error: Exception | None = None
+
+    for attempt in range(1, attempts_allowed + 1):
+        try:
+            return current_sql, execute_readonly_query(profiles, current_sql, max_rows=args.max_rows)
+        except UnsafeSQLError:
+            raise
+        except Exception as error:
+            last_error = error
+            if attempt >= attempts_allowed or client is None:
+                raise
+            print(f"  [재시도 {attempt}/{args.max_retries}] SQL 오류로 수정 요청 중: {error}")
+            retry_question = (
+                f"{args.question}\n\n"
+                f"이전 SQL이 실패했습니다:\n```sql\n{current_sql}\n```\n"
+                f"오류 메시지: {error}\n"
+                "오류를 수정한 읽기 전용 SELECT SQL만 다시 작성하세요."
+            )
+            current_sql = _clean_sql_text(client.generate_sql(schema_context, retry_question))
+
+    assert last_error is not None
+    raise last_error
 
 
 def _build_llm_config(args: argparse.Namespace) -> LLMConfig:

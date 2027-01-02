@@ -1,0 +1,38 @@
+{
+  "scenario_name": "사내 대시보드 로그인 및 문서 검색 QA",
+  "description": "로그인 후 검색어를 입력해 결과를 확인하는 3단계 E2E 시나리오입니다. 2단계 검색 버튼 셀렉터가 UI 개편으로 의도적으로 깨져 있습니다.",
+  "target_path": "/",
+  "steps": [
+    {
+      "step_id": "step_1_login",
+      "description": "관리자 아이디와 비밀번호를 입력하고 로그인 버튼 클릭",
+      "action": "login_submit",
+      "username_selector": "input[data-testid='username-input']",
+      "password_selector": "input[data-testid='password-input']",
+      "selector": "button[data-testid='login-submit-btn']",
+      "username_value": "qa_engineer",
+      "password_value": "demo_pass_2027",
+      "target_intent": "로그인 실행 버튼",
+      "expected_role": "button"
+    },
+    {
+      "step_id": "step_2_search_document",
+      "description": "검색창에 'CUDA 양자화'를 입력하고 검색 버튼 클릭 (깨진 구버전 셀렉터 포함)",
+      "action": "search_submit",
+      "input_selector": "input[data-testid='search-query-input']",
+      "selector": "#legacy-search-btn-v1",
+      "input_value": "CUDA 양자화",
+      "target_intent": "문서 검색을 실행하는 검색 버튼",
+      "expected_role": "button"
+    },
+    {
+      "step_id": "step_3_verify_result",
+      "description": "검색 결과 영역에 예상 문서 제목이 표시되는지 검증",
+      "action": "assert_text",
+      "selector": "[data-testid='search-result-panel']",
+      "expected_text": "RTX 4090 CUDA 양자화 가이드",
+      "target_intent": "검색 결과가 출력되는 결과 패널",
+      "expected_role": "region"
+    }
+  ]
+}

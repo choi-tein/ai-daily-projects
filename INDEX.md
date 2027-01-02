@@ -1,9 +1,11 @@
 # AI Daily Projects 전체 목차 (`INDEX.md`)
 
-총 **16개** 프로젝트가 자동 색인되어 있습니다.
+총 **18개** 프로젝트가 자동 색인되어 있습니다.
 
 | 날짜 | 프로젝트 | 언어 | 한 줄 요약 | 문서 |
 | --- | --- | --- | --- | --- |
+| 2027-01-02 | [`quant-bench-cuda`](https://github.com/choi-tein/ai-daily-projects/tree/main/2027-01-02_project-idea/quant-bench-cuda) | C++ | 새 로컬 모델이 나올 때마다 Q4_K_M, Q6_K, Q8_0, AWQ, 추측 디코딩(Draft 모델 조합) 중 무엇이 RTX 4090 24GB VRAM에서 속도와 품질 균형이 가장 좋은지 매번 수작업으로 비교하기 번거롭습니다. C++/CUDA로 정밀 | [GUIDE](https://github.com/choi-tein/ai-daily-projects/blob/main/2027-01-02_project-idea/GUIDE.md) · [REPORT](https://github.com/choi-tein/ai-daily-projects/blob/main/2027-01-02_project-idea/REPORT.md) |
+| 2027-01-02 | [`vision-qa-local`](https://github.com/choi-tein/ai-daily-projects/tree/main/2027-01-02_project-idea/vision-qa-local) | Python | 개인 서비스나 내부 대시보드의 UI 레이아웃·클래스명이 조금만 바뀌어도 기존 CSS/XPath 기반 E2E 테스트 스크립트가 쉽게 깨집니다. RTX 4090 위 로컬 VLM으로 실제 렌더링된 스크린샷과 축약 DOM을 함께 해석해 요소를 찾고, 실패 시 | [GUIDE](https://github.com/choi-tein/ai-daily-projects/blob/main/2027-01-02_project-idea/GUIDE.md) · [REPORT](https://github.com/choi-tein/ai-daily-projects/blob/main/2027-01-02_project-idea/REPORT.md) |
 | 2027-01-01 | [`snap-dedup`](https://github.com/choi-tein/ai-daily-projects/tree/main/2027-01-01_project-idea/snap-dedup) | Rust, Python | 파일 앞부분에 바이트가 삽입되어도 뒤쪽 청크 경계가 밀리지 않아 중복 제거율이 훨씬 잘 유지됩니다. 대신 청킹 연산량이 조금 더 늘어납니다. | [GUIDE](https://github.com/choi-tein/ai-daily-projects/blob/main/2027-01-01_project-idea/GUIDE.md) · [REPORT](https://github.com/choi-tein/ai-daily-projects/blob/main/2027-01-01_project-idea/REPORT.md) |
 | 2027-01-01 | [`voice-ops-local`](https://github.com/choi-tein/ai-daily-projects/tree/main/2027-01-01_project-idea/voice-ops-local) | Python | 별도 패키지 설치 없이 바로 실행·테스트할 수 있습니다. 대신 faster-whisper와 외부 TTS는 선택 의존성으로 두고 미설치 시 명확한 안내 또는 내장 WAV 알림음으로 대체합니다. | [GUIDE](https://github.com/choi-tein/ai-daily-projects/blob/main/2027-01-01_project-idea/GUIDE.md) · [REPORT](https://github.com/choi-tein/ai-daily-projects/blob/main/2027-01-01_project-idea/REPORT.md) |
 | 2026-12-31 | [`trace-vault-cpp`](https://github.com/choi-tein/ai-daily-projects/tree/main/2026-12-31_project-idea/trace-vault-cpp) | C++, Python | RTX 4090 서버에서 로컬 LLM 추론과 여러 에이전트 워크플로우를 24시간 운영하면 TTFT(첫 토큰 지연), TPS(초당 토큰 수), 프롬프트/응답 길이, 모델명, GPU 온도/전력, KV 캐시 히트율 같은 트레이스 데이터가 빠르게 수십 GB로 | [GUIDE](https://github.com/choi-tein/ai-daily-projects/blob/main/2026-12-31_project-idea/GUIDE.md) · [REPORT](https://github.com/choi-tein/ai-daily-projects/blob/main/2026-12-31_project-idea/REPORT.md) |

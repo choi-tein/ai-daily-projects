@@ -1,0 +1,234 @@
+[
+  {
+    "node_id": "node-000",
+    "tag": "h1",
+    "role": "heading",
+    "name": "로컬 AI QA 데모 대시보드",
+    "text": "로컬 AI QA 데모 대시보드",
+    "element_id": "",
+    "test_id": "",
+    "aria_label": "",
+    "placeholder": "",
+    "css_classes": [],
+    "bbox": {
+      "x": 32,
+      "y": 68,
+      "width": 896,
+      "height": 28
+    },
+    "is_visible": true
+  },
+  {
+    "node_id": "node-001",
+    "tag": "section",
+    "role": "region",
+    "name": "로그인 영역",
+    "text": "아이디 비밀번호",
+    "element_id": "",
+    "test_id": "",
+    "aria_label": "로그인 영역",
+    "placeholder": "",
+    "css_classes": [
+      "panel"
+    ],
+    "bbox": {
+      "x": 0,
+      "y": 0,
+      "width": 400,
+      "height": 40
+    },
+    "is_visible": true
+  },
+  {
+    "node_id": "node-002",
+    "tag": "h2",
+    "role": "heading",
+    "name": "로그인",
+    "text": "로그인",
+    "element_id": "",
+    "test_id": "",
+    "aria_label": "",
+    "placeholder": "",
+    "css_classes": [],
+    "bbox": {
+      "x": 32,
+      "y": 104,
+      "width": 896,
+      "height": 28
+    },
+    "is_visible": true
+  },
+  {
+    "node_id": "node-003",
+    "tag": "input",
+    "role": "textbox",
+    "name": "사용자 아이디",
+    "text": "",
+    "element_id": "username",
+    "test_id": "username-input",
+    "aria_label": "사용자 아이디",
+    "placeholder": "아이디 입력",
+    "css_classes": [],
+    "bbox": {
+      "x": 56,
+      "y": 152,
+      "width": 384,
+      "height": 40
+    },
+    "is_visible": true
+  },
+  {
+    "node_id": "node-004",
+    "tag": "input",
+    "role": "textbox",
+    "name": "비밀번호",
+    "text": "",
+    "element_id": "password",
+    "test_id": "password-input",
+    "aria_label": "비밀번호",
+    "placeholder": "비밀번호 입력",
+    "css_classes": [],
+    "bbox": {
+      "x": 56,
+      "y": 206,
+      "width": 384,
+      "height": 40
+    },
+    "is_visible": true
+  },
+  {
+    "node_id": "node-005",
+    "tag": "button",
+    "role": "button",
+    "name": "로그인 실행",
+    "text": "로그인",
+    "element_id": "login-btn",
+    "test_id": "login-submit-btn",
+    "aria_label": "로그인 실행",
+    "placeholder": "",
+    "css_classes": [],
+    "bbox": {
+      "x": 56,
+      "y": 260,
+      "width": 384,
+      "height": 40
+    },
+    "is_visible": true
+  },
+  {
+    "node_id": "node-006",
+    "tag": "div",
+    "role": "status",
+    "name": "로그인 필요",
+    "text": "로그인 완료: qa_engineer",
+    "element_id": "login-status",
+    "test_id": "login-status",
+    "aria_label": "",
+    "placeholder": "",
+    "css_classes": [],
+    "bbox": {
+      "x": 56,
+      "y": 314,
+      "width": 384,
+      "height": 120
+    },
+    "is_visible": true
+  },
+  {
+    "node_id": "node-007",
+    "tag": "section",
+    "role": "region",
+    "name": "문서 검색 영역",
+    "text": "검색어",
+    "element_id": "",
+    "test_id": "",
+    "aria_label": "문서 검색 영역",
+    "placeholder": "",
+    "css_classes": [
+      "panel"
+    ],
+    "bbox": {
+      "x": 0,
+      "y": 0,
+      "width": 400,
+      "height": 40
+    },
+    "is_visible": true
+  },
+  {
+    "node_id": "node-008",
+    "tag": "h2",
+    "role": "heading",
+    "name": "문서 검색",
+    "text": "문서 검색",
+    "element_id": "",
+    "test_id": "",
+    "aria_label": "",
+    "placeholder": "",
+    "css_classes": [],
+    "bbox": {
+      "x": 32,
+      "y": 140,
+      "width": 896,
+      "height": 28
+    },
+    "is_visible": true
+  },
+  {
+    "node_id": "node-009",
+    "tag": "input",
+    "role": "textbox",
+    "name": "문서 검색어 입력",
+    "text": "",
+    "element_id": "search-input",
+    "test_id": "search-query-input",
+    "aria_label": "문서 검색어 입력",
+    "placeholder": "검색어를 입력하세요",
+    "css_classes": [],
+    "bbox": {
+      "x": 520,
+      "y": 152,
+      "width": 384,
+      "height": 40
+    },
+    "is_visible": true
+  },
+  {
+    "node_id": "node-010",
+    "tag": "button",
+    "role": "button",
+    "name": "문서 검색 실행",
+    "text": "검색 실행",
+    "element_id": "search-submit-v2",
+    "test_id": "search-submit-btn",
+    "aria_label": "문서 검색 실행",
+    "placeholder": "",
+    "css_classes": [],
+    "bbox": {
+      "x": 520,
+      "y": 206,
+      "width": 384,
+      "height": 40
+    },
+    "is_visible": true
+  },
+  {
+    "node_id": "node-011",
+    "tag": "div",
+    "role": "region",
+    "name": "검색 결과 패널",
+    "text": "검색 전입니다.",
+    "element_id": "search-results",
+    "test_id": "search-result-panel",
+    "aria_label": "검색 결과 패널",
+    "placeholder": "",
+    "css_classes": [],
+    "bbox": {
+      "x": 0,
+      "y": 0,
+      "width": 400,
+      "height": 40
+    },
+    "is_visible": true
+  }
+]

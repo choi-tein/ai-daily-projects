@@ -1,0 +1,7 @@
+# 기본 실행 (내장 로컬 서버 + 시뮬레이션 브라우저 드라이버 + 로컬 VLM API)
+Pillow>=10.0.0
+requests>=2.31.0
+
+# 실제 Chromium 브라우저로 실행할 때 선택 설치:
+# pip install playwright && playwright install chromium
+# playwright>=1.45.0

@@ -1,0 +1,11 @@
+{
+  "id": null,
+  "uid": "vllm-baseline",
+  "title": "vLLM Baseline (Week 1)",
+  "tags": ["vllm", "gpu", "baseline"],
+  "timezone": "browser",
+  "schemaVersion": 39,
+  "version": 1,
+  "refresh": "5s",
+  "panels": []
+}

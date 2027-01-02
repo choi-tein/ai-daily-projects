@@ -1,0 +1,13 @@
+# TODO 2: Prometheus 스크레이프 타겟 및 주기 설정을 완성하세요.
+# 목표:
+# - global.scrape_interval 을 5s 로 설정 (TTFT / KV Cache 급변 구간 포착)
+# - scrape_configs 에 아래 두 job 추가 후 Prometheus Targets에서 모두 UP 확인
+#   1) job_name: "vllm"          -> targets: ["vllm:8000"]          (metrics_path: /metrics)
+#   2) job_name: "dcgm-exporter" -> targets: ["dcgm-exporter:9400"] (metrics_path: /metrics)
+
+global:
+  scrape_interval: 15s # TODO 2: 5s로 조정
+  evaluation_interval: 15s
+
+scrape_configs: []
+  # TODO 2: vllm, dcgm-exporter job 작성

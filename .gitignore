@@ -1,0 +1,6 @@
+.env
+benchmarks/results/*.jsonl
+benchmarks/results/*.csv
+__pycache__/
+*.pyc
+.venv/
